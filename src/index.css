@@ -1,0 +1,472 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-hand {
+  font-family: 'Caveat', cursive;
+}
+
+.font-serif-book {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Vertical wooden wall planks matching reference image */
+.wood-wall-bg {
+  background-color: #e4c69c;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(130, 86, 44, 0.14) 0px,
+      rgba(130, 86, 44, 0.14) 2px,
+      transparent 2px,
+      transparent 44px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(165, 118, 68, 0.06) 0px,
+      rgba(255, 240, 215, 0.08) 22px,
+      rgba(165, 118, 68, 0.06) 44px
+    ),
+    radial-gradient(ellipse at 50% 35%, rgba(255, 246, 224, 0.35), rgba(140, 92, 48, 0.18) 85%);
+}
+
+/* Rich mahogany/cherry wood desk surface */
+.wood-desk-top {
+  background:
+    linear-gradient(180deg, #9d451b 0%, #863612 32%, #6d280b 75%, #511c07 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 195, 140, 0.25),
+    inset 0 -10px 24px rgba(20, 5, 0, 0.55),
+    0 -6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.wood-desk-edge {
+  background: linear-gradient(180deg, #4b1806 0%, #2f0d03 100%);
+}
+
+/* Weather & room animations */
+@keyframes snowfall {
+  0% {
+    transform: translateY(-12px) translateX(0px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(270px) translateX(18px);
+    opacity: 0;
+  }
+}
+
+@keyframes rainfall {
+  0% {
+    transform: translateY(-20px) translateX(4px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(280px) translateX(-14px);
+    opacity: 0.2;
+  }
+}
+
+@keyframes steamRise {
+  0% {
+    transform: translateY(0) scaleX(1);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-26px) scaleX(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes polaroidSway {
+  0%, 100% {
+    transform: rotate(var(--base-rot, -4deg));
+  }
+  50% {
+    transform: rotate(calc(var(--base-rot, -4deg) + 1.5deg));
+  }
+}
+
+@keyframes polaroidHoverSway {
+  0%, 100% {
+    transform: rotate(var(--base-rot, -4deg)) scale(1.03);
+  }
+  30% {
+    transform: rotate(calc(var(--base-rot, -4deg) + 3.5deg)) scale(1.04);
+  }
+  70% {
+    transform: rotate(calc(var(--base-rot, -4deg) - 2.5deg)) scale(1.04);
+  }
+}
+
+.polaroid-hang {
+  transform: rotate(var(--base-rot, 0deg));
+  transform-origin: top center;
+  transition: transform 240ms ease-out;
+}
+
+.polaroid-hang:hover {
+  animation: polaroidHoverSway 1.5s ease-in-out infinite;
+}
+
+@keyframes catBreathe {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1);
+  }
+  50% {
+    transform: scaleY(1.028) scaleX(0.99);
+  }
+}
+
+@keyframes catTailSway {
+  0%, 100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes catBlink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes catEarTwitch {
+  0%, 88%, 100% {
+    transform: rotate(0deg);
+  }
+  91% {
+    transform: rotate(-9deg);
+  }
+  94% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes noteFloat {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-48px) translateX(12px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes cloudDriftSlow {
+  0% {
+    transform: translateX(-6%) scale(1.06);
+  }
+  50% {
+    transform: translateX(6%) scale(1.06);
+  }
+  100% {
+    transform: translateX(-6%) scale(1.06);
+  }
+}
+
+@keyframes branchSwayLeft {
+  0%, 100% {
+    transform: rotate(0deg) translateX(0px);
+  }
+  28% {
+    transform: rotate(1.1deg) translateX(2px);
+  }
+  63% {
+    transform: rotate(-0.7deg) translateX(-1px);
+  }
+}
+
+@keyframes branchSwayRight {
+  0%, 100% {
+    transform: rotate(0deg) translateX(0px);
+  }
+  35% {
+    transform: rotate(-1.2deg) translateX(-2px);
+  }
+  72% {
+    transform: rotate(0.6deg) translateX(1.5px);
+  }
+}
+
+@keyframes mistDrift {
+  0%, 100% {
+    transform: translateX(-4%) translateY(0px);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translateX(4%) translateY(-3px);
+    opacity: 0.45;
+  }
+}
+
+@keyframes cabinFlicker {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  25% {
+    opacity: 0.92;
+  }
+  52% {
+    opacity: 0.64;
+  }
+  78% {
+    opacity: 0.88;
+  }
+}
+
+@keyframes chimneySmoke {
+  0% {
+    transform: translateY(0px) translateX(0px) scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translateY(-38px) translateX(14px) scale(1.8);
+    opacity: 0;
+  }
+}
+
+.animate-cloud-slow {
+  animation: cloudDriftSlow 42s ease-in-out infinite;
+}
+.animate-branch-left {
+  animation: branchSwayLeft 7.4s ease-in-out infinite;
+  transform-origin: left center;
+}
+.animate-branch-right {
+  animation: branchSwayRight 8.6s ease-in-out infinite;
+  transform-origin: right center;
+}
+.animate-mist {
+  animation: mistDrift 18s ease-in-out infinite;
+}
+.animate-cabin-flicker {
+  animation: cabinFlicker 3.8s ease-in-out infinite;
+}
+.animate-chimney-smoke {
+  animation: chimneySmoke 5.5s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes lightningFlash {
+  0%, 93%, 96%, 100% {
+    opacity: 0;
+  }
+  94%, 97% {
+    opacity: 0.55;
+  }
+}
+
+.animate-snow {
+  animation: snowfall linear infinite;
+}
+.animate-rain {
+  animation: rainfall linear infinite;
+}
+.animate-steam {
+  animation: steamRise 3.2s ease-in-out infinite;
+}
+.animate-polaroid {
+  animation: polaroidSway 6s ease-in-out infinite;
+  transform-origin: top center;
+}
+.animate-cat-breathe {
+  animation: catBreathe 3.4s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+.animate-cat-tail {
+  animation: catTailSway 3.6s ease-in-out infinite;
+  transform-origin: 18px 82px;
+}
+.animate-cat-blink {
+  animation: catBlink 4.8s ease-in-out infinite;
+  transform-origin: center;
+}
+.animate-cat-ear {
+  animation: catEarTwitch 5.5s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+.animate-note {
+  animation: noteFloat 2.4s ease-out infinite;
+}
+.animate-cloud {
+  animation: cloudDrift 14s ease-in-out infinite;
+}
+.animate-lightning {
+  animation: lightningFlash 7s infinite;
+}
+
+/* Custom subtle scrollbars inside monitor & phone */
+.custom-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+/* Classic Windows-style cursors scoped strictly inside the monitor OS */
+.os-screen {
+  cursor: url('/cursors/arrow.svg') 3 2, default;
+  font-family: 'MS Sans Serif', 'Microsoft Sans Serif', Tahoma, 'Segoe UI', sans-serif;
+  font-size: 12px;
+  -webkit-font-smoothing: none;
+  image-rendering: pixelated;
+}
+.os-screen button,
+.os-screen a,
+.os-screen [role="button"],
+.os-screen .os-cursor-hand {
+  cursor: url('/cursors/hand.svg') 9 2, pointer;
+}
+.os-screen input,
+.os-screen textarea,
+.os-screen .os-cursor-text {
+  cursor: url('/cursors/ibeam.svg') 12 12, text;
+}
+.os-screen.os-loading,
+.os-screen.os-loading * {
+  cursor: url('/cursors/hourglass.svg') 12 12, wait !important;
+}
+.os-screen .os-resize-ns {
+  cursor: url('/cursors/resize-ns.svg') 12 12, ns-resize;
+}
+.os-screen .os-resize-ew {
+  cursor: url('/cursors/resize-ew.svg') 12 12, ew-resize;
+}
+.os-screen .os-resize-nwse {
+  cursor: url('/cursors/resize-nwse.svg') 12 12, nwse-resize;
+}
+.os-screen .os-resize-nesw {
+  cursor: url('/cursors/resize-nesw.svg') 12 12, nesw-resize;
+}
+
+/* Authentic 1990s 3D bevels (no rounded corners, no gradients, no blur) */
+.win95-raised {
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+.win95-sunken {
+  background-color: #ffffff;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #dfdfdf;
+}
+
+.win95-sunken-grey {
+  background-color: #c0c0c0;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+
+.win95-btn {
+  background-color: #c0c0c0;
+  color: #000000;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+.win95-btn:active,
+.win95-btn-pressed {
+  background-color: #c0c0c0;
+  color: #000000;
+  border-top: 2px solid #000000;
+  border-left: 2px solid #000000;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #808080;
+  padding-top: 1px;
+  padding-left: 1px;
+}
+
+/* Subtle CRT scanline & phosphor edge feel (sharp text, toggleable) */
+.win95-crt-overlay {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.14) 0px,
+    rgba(0, 0, 0, 0.14) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  box-shadow: inset 0 0 36px rgba(0, 40, 36, 0.22);
+}
+
+@keyframes osWindowIn {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.animate-os-window-in {
+  animation: osWindowIn 120ms ease-out;
+}
