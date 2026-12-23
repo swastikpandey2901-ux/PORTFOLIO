@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { HelpCircle, X } from 'lucide-react';
 import { useLiveWeather } from './hooks/useLiveWeather';
-import { type PhotoItem } from './data/portfolioData';
 import { LiveWindow } from './components/LiveWindow';
 import { WallDecor } from './components/WallDecor';
 import { VintageRadioShelf } from './components/VintageRadioShelf';
@@ -9,20 +8,41 @@ import { MonitorOS } from './components/MonitorOS';
 import { MonitorZoomOverlay } from './components/os/MonitorZoomOverlay';
 import { BookshelfAndPens } from './components/BookshelfAndPens';
 import { PhoneStandAndHand } from './components/PhoneStandAndHand';
-import { LiveCat } from './components/LiveCat';
-import { CameraTripod } from './components/CameraTripod';
+import { TableLamp } from './components/TableLamp';
+import { RoomLightSwitch } from './components/RoomLightSwitch';
+import { FlipClock } from './components/FlipClock';
+import { DeskRobot } from './components/DeskRobot';
+import { DeskPlant } from './components/DeskPlant';
+import { NewtonsCradle } from './components/NewtonsCradle';
+import { TrophyShelf } from './components/TrophyShelf';
 
 const STAGE_WIDTH = 1920;
 const STAGE_HEIGHT = 1080;
+
+const LAMP_STORAGE_KEY = 'sp_room_lamp_on';
+const LIGHTS_STORAGE_KEY = 'sp_room_lights_on';
+
+function readBoolStorage(key: string, fallback: boolean): boolean {
+  try {
+    const val = localStorage.getItem(key);
+    return val === null ? fallback : val === '1';
+  } catch {
+    return fallback;
+  }
+}
 
 export function App() {
   const { weather } = useLiveWeather();
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [booksOpen, setBooksOpen] = useState(false);
-  const [catTrigger, setCatTrigger] = useState(0);
-  const [selectedPhoto, setSelectedPhoto] = useState<PhotoItem | null>(null);
   const [monitorZoomed, setMonitorZoomed] = useState(false);
   const [hintOpen, setHintOpen] = useState(false);
+
+  const [lampOn, setLampOn] = useState(() => readBoolStorage(LAMP_STORAGE_KEY, true));
+  const [roomLightsOn, setRoomLightsOn] = useState(() =>
+    readBoolStorage(LIGHTS_STORAGE_KEY, true)
+  );
+
   const [stageScale, setStageScale] = useState(() =>
     typeof window !== 'undefined'
       ? Math.min(window.innerWidth / STAGE_WIDTH, window.innerHeight / STAGE_HEIGHT)
@@ -31,6 +51,37 @@ export function App() {
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const monitorScreenRef = useRef<HTMLDivElement | null>(null);
+
+  const toggleLamp = () => {
+    setLampOn((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(LAMP_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const toggleRoomLights = () => {
+    setRoomLightsOn((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(LIGHTS_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const handleOpenCertificatesInPC = () => {
+    setMonitorZoomed(true);
+    window.setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('sp-os-open-app', { detail: 'certificates' }));
+    }, 350);
+  };
 
   // Fit 1920x1080 stage inside viewport using "contain" scaling (no scrollbars)
   useEffect(() => {
@@ -117,7 +168,10 @@ export function App() {
           backgroundImage: 'url(/assets/room/wall.png)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          filter: 'brightness(0.58) saturate(0.95)',
+          filter: roomLightsOn
+            ? 'brightness(0.58) saturate(0.95)'
+            : 'brightness(0.24) saturate(0.75)',
+          transition: 'filter 400ms ease',
         }}
       />
       <div
@@ -153,14 +207,26 @@ export function App() {
           />
         </div>
 
-        {/* Warm Right-Side Lamp Ambient Glow */}
+        {/* Warm Right-Side Table Lamp Ambient Wall & Desk Glow (fades 0.3s) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-10"
           style={{
+            opacity: lampOn ? 1 : 0,
+            transition: 'opacity 300ms ease',
             background:
-              'radial-gradient(circle at 75% 54%, rgba(255, 198, 110, 0.24) 0%, rgba(255, 170, 75, 0.08) 32%, transparent 62%)',
+              'radial-gradient(circle at 87% 68%, rgba(255, 198, 110, 0.30) 0%, rgba(255, 170, 75, 0.12) 28%, transparent 56%)',
           }}
+        />
+
+        {/* Room Lights OFF: Dark-blue ambient overlay (dims walls & inactive surfaces smoothly) */}
+        <div
+          aria-hidden="true"
+          style={{
+            opacity: roomLightsOn ? 0 : 1,
+            transition: 'opacity 420ms ease',
+          }}
+          className="pointer-events-none absolute inset-0 z-[24] bg-[#071026]/65"
         />
 
         {/* Layer 1: Upper Wall Objects (Top 60%: y = 0..648, 6px rAF parallax) */}
@@ -170,19 +236,37 @@ export function App() {
               'translate3d(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -4px), 0)',
             willChange: 'transform',
           }}
-          className="absolute inset-x-0 top-0 z-20 h-[648px]"
+          className="absolute inset-x-0 top-0 z-[26] h-[648px] pointer-events-none"
         >
           {/* Top-Left Polaroids & Top-Right Framed Portrait */}
-          <WallDecor />
+          <div className="pointer-events-auto">
+            <WallDecor />
+          </div>
 
-          {/* Center-Top Live Weather Window (~30% larger: 518x518) */}
-          <div className="absolute left-[701px] top-[34px] z-10">
+          {/* Center-Top Live Weather Window (real outside scene stays bright even when room lights are off) */}
+          <div className="pointer-events-auto absolute left-[701px] top-[34px] z-20">
             <LiveWindow weather={weather} />
           </div>
 
+          {/* Vintage Room Light Switch Plate beside Window */}
+          <div className="pointer-events-auto absolute left-[1238px] top-[256px] z-30">
+            <RoomLightSwitch
+              roomLightsOn={roomLightsOn}
+              onToggle={toggleRoomLights}
+            />
+          </div>
+
           {/* Left Floating Shelf with Vintage Radio */}
-          <div className="absolute left-[76px] top-[350px] z-30 w-[280px]">
+          <div className="pointer-events-auto absolute left-[76px] top-[350px] z-30 w-[280px]">
             <VintageRadioShelf />
+          </div>
+
+          {/* Trophy Shelf on Empty Wall Right of Window */}
+          <div className="pointer-events-auto absolute left-[1295px] top-[375px] z-30">
+            <TrophyShelf
+              roomLightsOn={roomLightsOn}
+              onOpenCertificates={handleOpenCertificatesInPC}
+            />
           </div>
         </div>
 
@@ -193,10 +277,20 @@ export function App() {
               'translate3d(calc(var(--px, 0) * -9px), calc(var(--py, 0) * -5px), 0)',
             willChange: 'transform',
           }}
-          className="absolute inset-0 z-20 pointer-events-none"
+          className="absolute inset-0 z-[28] pointer-events-none"
         >
           {/* Mahogany Desk Surface */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[175px] w-[1920px]">
+          <div
+            style={{
+              filter: roomLightsOn
+                ? 'brightness(1)'
+                : lampOn
+                ? 'brightness(0.62)'
+                : 'brightness(0.45)',
+              transition: 'filter 400ms ease',
+            }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[175px] w-[1920px]"
+          >
             <img
               src="/assets/room/desk.png"
               alt="Mahogany wooden desk"
@@ -205,23 +299,8 @@ export function App() {
             />
           </div>
 
-          {/* Curved Desk Lamp on Right behind Cat */}
-          <div className="pointer-events-none absolute left-[1370px] bottom-[112px] z-10 flex flex-col items-center">
-            <div
-              className="absolute -left-10 top-6 h-44 w-44 rounded-full blur-2xl"
-              style={{ background: 'rgba(255, 210, 125, 0.32)' }}
-            />
-            <img
-              src="/assets/room/lamp.png"
-              alt="Curved warm desk lamp"
-              draggable={false}
-              className="relative z-10 w-[235px] h-auto object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)]"
-            />
-            <div className="-mt-2 h-3 w-24 rounded-full bg-black/55 blur-[4px]" />
-          </div>
-
           {/* Left: Books & Pen Cup */}
-          <div className="pointer-events-auto absolute left-[120px] bottom-[110px] z-30">
+          <div className="pointer-events-auto absolute left-[95px] bottom-[110px] z-30">
             <BookshelfAndPens
               isOpen={booksOpen}
               onOpen={() => setBooksOpen(true)}
@@ -229,12 +308,21 @@ export function App() {
             />
           </div>
 
+          {/* Left-Center: Newton's Cradle */}
+          <div className="pointer-events-auto absolute left-[355px] bottom-[106px] z-30">
+            <NewtonsCradle />
+          </div>
+
+          {/* Left-Center: Retro Flip Clock */}
+          <div className="pointer-events-auto absolute left-[535px] bottom-[110px] z-30">
+            <FlipClock />
+          </div>
+
           {/* Center: Monitor OS + Keyboard + Mouse */}
           <div className="pointer-events-auto absolute left-1/2 -translate-x-1/2 bottom-[60px] z-30">
             <MonitorOS
               weather={weather}
               onOpenBooks={() => setBooksOpen(true)}
-              onPetCat={() => setCatTrigger((c) => c + 1)}
               onOpenPhone={() => setPhoneOpen(true)}
               onZoomIn={() => setMonitorZoomed(true)}
               screenRef={monitorScreenRef}
@@ -242,7 +330,7 @@ export function App() {
           </div>
 
           {/* Right: Phone on Stand */}
-          <div className="pointer-events-auto absolute left-[1260px] bottom-[105px] z-30">
+          <div className="pointer-events-auto absolute left-[1268px] bottom-[105px] z-30">
             <PhoneStandAndHand
               isOpen={phoneOpen}
               onOpen={() => setPhoneOpen(true)}
@@ -251,17 +339,19 @@ export function App() {
             />
           </div>
 
-          {/* Right: Live Cat */}
-          <div className="pointer-events-auto absolute left-[1410px] bottom-[102px] z-30">
-            <LiveCat externalTrigger={catTrigger} />
+          {/* Right: Friendly Desk Robot (in cat's old spot) */}
+          <div className="pointer-events-auto absolute left-[1405px] bottom-[105px] z-30">
+            <DeskRobot roomLightsOn={roomLightsOn} />
           </div>
 
-          {/* Right: DSLR Camera on Tripod */}
-          <div className="pointer-events-auto absolute left-[1620px] bottom-[95px] z-30">
-            <CameraTripod
-              selectedPhoto={selectedPhoto}
-              onSelectPhoto={setSelectedPhoto}
-            />
+          {/* Right: Potted Desk Plant */}
+          <div className="pointer-events-auto absolute left-[1555px] bottom-[108px] z-30">
+            <DeskPlant lampOn={lampOn} />
+          </div>
+
+          {/* Far Right: Classic Table Lamp */}
+          <div className="pointer-events-auto absolute left-[1700px] bottom-[108px] z-30">
+            <TableLamp lampOn={lampOn} onToggle={toggleLamp} />
           </div>
         </div>
       </div>
@@ -269,7 +359,7 @@ export function App() {
       {/* Small "?" Hint Button in Bottom-Right Corner */}
       <div className="fixed bottom-3 right-3 z-40 flex flex-col items-end gap-2">
         {hintOpen && (
-          <div className="w-60 rounded-xl border border-amber-200/20 bg-stone-950/90 p-3 text-xs text-amber-100/90 shadow-2xl backdrop-blur-md">
+          <div className="w-64 rounded-xl border border-amber-200/20 bg-stone-950/90 p-3 text-xs text-amber-100/90 shadow-2xl backdrop-blur-md">
             <div className="flex items-center justify-between border-b border-amber-200/15 pb-1.5">
               <span className="font-semibold text-amber-300">Interactive Room</span>
               <button
@@ -282,7 +372,7 @@ export function App() {
               </button>
             </div>
             <p className="mt-2 leading-relaxed text-stone-300">
-              Click the Monitor, Radio, Phone, Books, Cat, Camera, Wall Frame, or Polaroids to explore.
+              Click the Monitor, Phone, Radio, Books, Flip Clock, Newton&apos;s Cradle, Desk Robot, Plant, Table Lamp, Wall Light Switch, Trophy Shelf, Wall Frame, or Polaroids to explore.
             </p>
           </div>
         )}

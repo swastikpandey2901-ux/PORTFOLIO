@@ -5,6 +5,7 @@ import {
   CheckSquare,
   ChevronUp,
   Gamepad2,
+  Images,
   Phone,
   Signal,
   StickyNote,
@@ -24,12 +25,14 @@ import {
   PhoneInstagramApp,
   PhoneLinkedInApp,
 } from './apps/SocialApps';
+import { PhoneAlbumApp } from './apps/PhoneAlbumApp';
 
 export type PhoneAppId =
   | 'instagram'
   | 'github'
   | 'linkedin'
   | 'phone'
+  | 'album'
   | 'game2048'
   | 'notes'
   | 'todo'
@@ -84,6 +87,12 @@ const ALL_APPS: AppDef[] = [
     name: 'To-Do',
     bg: 'bg-gradient-to-b from-sky-400 to-blue-600 text-white',
     icon: <CheckSquare className="h-6 w-6" />,
+  },
+  {
+    id: 'album',
+    name: 'Album',
+    bg: 'bg-gradient-to-tr from-rose-500 via-fuchsia-500 to-indigo-500 text-white',
+    icon: <Images className="h-6 w-6" />,
   },
   {
     id: 'calculator',
@@ -142,6 +151,8 @@ export const PhoneOS: React.FC = () => {
         return <PhoneLinkedInApp />;
       case 'phone':
         return <PhoneCallApp />;
+      case 'album':
+        return <PhoneAlbumApp />;
       case 'game2048':
         return <PhoneGame2048 />;
       case 'notes':

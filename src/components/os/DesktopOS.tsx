@@ -319,6 +319,20 @@ export const DesktopOS: React.FC<DesktopOSProps> = ({
     []
   );
 
+  // Listen for external room-triggered app launches (e.g. Trophy Shelf -> Certificates)
+  useEffect(() => {
+    if (isPreview) return;
+    const onOpenExternal = (e: Event) => {
+      const appId = (e as CustomEvent<string>).detail;
+      if (typeof appId === 'string') {
+        setPhase('desktop');
+        openApp(appId);
+      }
+    };
+    window.addEventListener('sp-os-open-app', onOpenExternal);
+    return () => window.removeEventListener('sp-os-open-app', onOpenExternal);
+  }, [isPreview, openApp]);
+
   // Ctrl+Alt+Del (or Ctrl+Shift+Esc) -> Task Manager
   useEffect(() => {
     if (isPreview || phase !== 'desktop') return;
